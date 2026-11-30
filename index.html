@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script type='text/javascript' nonce='Ztjn0OyT2BXYv/H4CJeUOw==' src='https://contribution.usercontent.google.com/dFwYAjfL67zDq_z7btxPM7jonSIYaogdCxDNsOBNZUqxtaVNwph4uZFmhx9oDvX3XiaYJ4OMA4FHlHO2eqBy14G3bpiJL7_Ap9ejR9ur1zyOFZe4G4lGekPLkOikyQNbvWYb9HckJx-1C1GALIMkeEst9HFoPi03Dy5SDHzvEqQLX2AMdju-AiXEfjJfLhlPqmzu3-knZuwU31rUQCS5xdjkpN5mjH9WNw-59oq957EEEz6zkd84rF-qbgfbEiHtamLHZppxFqawAke8DaU89RX1ObKtBpVskX8-hJkLXtPI2ELRk749N81fc5jLMnxxYT16zuit_iBNjtPU3CL6AwasbD5gLPoXd9YcDoiYzkNUQQaJdY3vqsOWhrkthn7xDJI6EG6kFACuoBs_CAy9TP4TQYg2RRXLVXp6ZD_68j7wdirNtu51vlizo_EywGbEyvDeUJszug7eIKJO7LESVpm3tXHNyUBZUSylF9GxHTfLWZ6Wwbx9d5OJ0yK2QqYXgBbiZMAmt98HRopBBV9CXo0118C0-NchEpH0L8NSF44a7hB1dvN0VrUfburW_SYVqdjXmSP1mn6EhXOUa-zfJr2xYO5SrCIdi6VswMeFV12dlLBSLCzizHDLI39TdL3sclkG_Ysvn4YhAtMumF5UUFKHZA7o8tb2KIgwg1fu25OnkUEiARZzPmHWGBUDXYhdBC5Y5Rs3I7U8UW2nMg'></script>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Branch-and-Bound Visualizer | Integer Programming</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #dce3ec;
+      --primary: #006747; /* USF Green */
+      --primary-dark: #004d35;
+      --primary-light: #e6f2ee;
+      --accent: #cfc493; /* USF Gold */
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --blue: #2563eb;
+      --blue-bg: #eff6ff;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --green: #059669;
+      --green-bg: #ecfdf5;
+      --purple: #7c3aed;
+      --purple-bg: #f5f3ff;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
+      padding: 1.25rem 2rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    header p {
+      font-size: 0.875rem;
+      opacity: 0.9;
+    }
+
+    .badge-header {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 1440px;
+      margin: 1.25rem auto;
+      padding: 0 1.25rem 2rem;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 1024px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.15rem 1.25rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--primary-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Problem Formulation Box */
+    .math-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.05rem;
+    }
+
+    .math-row {
+      margin: 0.25rem 0;
+    }
+
+    .math-label {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.15rem;
+    }
+
+    /* Editable Model Inputs */
+    .model-editor {
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px dashed var(--border);
+    }
+
+    .editor-toggle {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .editor-toggle:hover {
+      text-decoration: underline;
+    }
+
+    .editor-grid {
+      display: none;
+      margin-top: 0.75rem;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+    }
+
+    .editor-grid.open {
+      display: grid;
+    }
+
+    .input-line {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .input-line input {
+      width: 54px;
+      padding: 0.28rem 0.4rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    /* Buttons & Controls */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+
+    button.btn {
+      padding: 0.52rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    button.btn:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: #94a3b8;
+    }
+
+    button.btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    button.btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    button.btn-secondary {
+      background: var(--blue);
+      color: #ffffff;
+      border-color: var(--blue);
+    }
+
+    button.btn-secondary:hover:not(:disabled) {
+      background: #1d4ed8;
+    }
+
+    .strategy-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+    }
+
+    select {
+      padding: 0.3rem 0.55rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Key Metrics / Final Results */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+    }
+
+    .stat-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.75rem;
+    }
+
+    .stat-box.highlight {
+      background: var(--green-bg);
+      border-color: #a7f3d0;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 0.15rem;
+    }
+
+    .stat-box.highlight .stat-value {
+      color: var(--green);
+    }
+
+    .stat-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.1rem;
+    }
+
+    /* Right Workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    .bottom-split {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 1200px) {
+      .bottom-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Tree Canvas */
+    .tree-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      background: #fafbfd;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      position: relative;
+      min-height: 430px;
+    }
+
+    #treeSvg {
+      display: block;
+      margin: 0 auto;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+      font-size: 0.78rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Step Narration Banner */
+    .step-banner {
+      background: var(--primary-light);
+      border: 1px solid #b7dfd2;
+      color: var(--primary-dark);
+      border-radius: 8px;
+      padding: 0.7rem 0.95rem;
+      font-size: 0.88rem;
+      margin-bottom: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .step-counter {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Node Inspector */
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      font-size: 0.86rem;
+    }
+
+    .insp-item {
+      background: var(--surface-alt);
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .insp-item.full {
+      grid-column: 1 / -1;
+    }
+
+    .insp-k {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .insp-v {
+      font-weight: 700;
+      margin-top: 0.15rem;
+      color: var(--text);
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .pill-branched { background: var(--amber-bg); color: var(--amber); border: 1px solid #fde68a; }
+    .pill-integer { background: var(--green-bg); color: var(--green); border: 1px solid #a7f3d0; }
+    .pill-bound { background: var(--purple-bg); color: var(--purple); border: 1px solid #ddd6fe; }
+    .pill-infeasible { background: var(--red-bg); color: var(--red); border: 1px solid #fecaca; }
+    .pill-open { background: var(--blue-bg); color: var(--blue); border: 1px solid #bfdbfe; }
+
+    /* Feasible Region Plot */
+    .plot-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #regionSvg {
+      width: 100%;
+      max-width: 440px;
+      height: auto;
+      background: #fafbfd;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    /* Exploration Table */
+    .table-scroll {
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-top: 0.75rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    th, td {
+      padding: 0.45rem 0.6rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      color: var(--text-muted);
+    }
+
+    tr.selected-row {
+      background: #eef6ff;
+    }
+
+    tr:hover {
+      background: #f1f5f9;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Branch-and-Bound Interactive Solver</h1>
+    <p>Integer Linear Programming Visualization Tool &bull; Foundations of Optimization</p>
+  </div>
+  <span class="badge-header">Dynamic Search Tree &amp; LP Relaxation</span>
+</header>
+
+<div class="container">
+  <!-- LEFT COLUMN: Formulation, Controls, LP Relaxation & Final Results -->
+  <aside>
+    <!-- 1. Problem Formulation -->
+    <div class="card">
+      <div class="card-title">
+        <span>1. Problem Formulation</span>
+      </div>
+      <div class="math-box" id="formulationDisplay">
+        <div class="math-label">Maximize Objective</div>
+        <div class="math-row"><strong>z = 8x<sub>1</sub> + 11x<sub>2</sub></strong></div>
+        <div class="math-label" style="margin-top:0.5rem;">Subject To</div>
+        <div class="math-row">5x<sub>1</sub> + 7x<sub>2</sub> &le; 40</div>
+        <div class="math-row">4x<sub>1</sub> + 2x<sub>2</sub> &le; 24</div>
+        <div class="math-row">x<sub>1</sub>, x<sub>2</sub> &ge; 0, &nbsp; x<sub>1</sub>, x<sub>2</sub> &isin; &#8484;</div>
+      </div>
+
+      <div class="model-editor">
+        <button class="editor-toggle" id="toggleEditorBtn" type="button">
+          &#9881; Customize Model Parameters (Test Dynamic Tree)
+        </button>
+        <div class="editor-grid" id="editorGrid">
+          <div class="input-line">
+            <span>Max z =</span>
+            <input type="number" id="c1Input" value="8" step="1"/>
+            <span>x<sub>1</sub> +</span>
+            <input type="number" id="c2Input" value="11" step="1"/>
+            <span>x<sub>2</sub></span>
+          </div>
+          <div class="input-line">
+            <span>C1:</span>
+            <input type="number" id="a11Input" value="5" step="1"/>
+            <span>x<sub>1</sub> +</span>
+            <input type="number" id="a12Input" value="7" step="1"/>
+            <span>x<sub>2</sub> &le;</span>
+            <input type="number" id="b1Input" value="40" step="1"/>
+          </div>
+          <div class="input-line">
+            <span>C2:</span>
+            <input type="number" id="a21Input" value="4" step="1"/>
+            <span>x<sub>1</sub> +</span>
+            <input type="number" id="a22Input" value="2" step="1"/>
+            <span>x<sub>2</sub> &le;</span>
+            <input type="number" id="b2Input" value="24" step="1"/>
+          </div>
+          <div style="display:flex; gap:0.4rem; margin-top:0.35rem;">
+            <button class="btn btn-primary" id="applyModelBtn" type="button">Apply &amp; Rebuild</button>
+            <button class="btn" id="resetDefaultBtn" type="button">Default HW7</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Algorithm Controls -->
+    <div class="card">
+      <div class="card-title">
+        <span>2. Step-by-Step Controls</span>
+      </div>
+      <div class="controls-bar">
+        <button class="btn" id="stepBackBtn" type="button">&larr; Back</button>
+        <button class="btn btn-primary" id="stepForwardBtn" type="button">Step &rarr;</button>
+        <button class="btn btn-secondary" id="playBtn" type="button">&#9654; Auto-Play</button>
+        <button class="btn" id="solveAllBtn" type="button">Solve All</button>
+        <button class="btn" id="resetBtn" type="button">Reset</button>
+      </div>
+      <div class="strategy-row">
+        <label for="strategySelect"><strong>Node Selection:</strong></label>
+        <select id="strategySelect">
+          <option value="best-first" selected="">Best-Bound First</option>
+          <option value="depth-first">Depth-First (LIFO)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 3. LP Relaxation (Root Node 0) -->
+    <div class="card">
+      <div class="card-title">
+        <span>3. Continuous LP Relaxation</span>
+      </div>
+      <div class="stats-grid" id="lpRelaxationBox">
+        <div class="stat-box">
+          <div class="stat-label">Relaxed Solution</div>
+          <div class="stat-value" id="lpSolVal">(4.89, 2.22)</div>
+          <div class="stat-sub" id="lpExactFrac">x&#8321; = 44/9, x&#8322; = 20/9</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Upper Bound (z<sub>LP</sub>)</div>
+          <div class="stat-value" id="lpObjVal">63.56</div>
+          <div class="stat-sub" id="lpObjFrac">572 / 9 (Fractional)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Final / Current Results -->
+    <div class="card">
+      <div class="card-title">
+        <span>4. Branch-and-Bound Results</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box highlight">
+          <div class="stat-label">Best Integer (x&#8321;*, x&#8322;*)</div>
+          <div class="stat-value" id="bestIntSol">—</div>
+          <div class="stat-sub" id="bestIntStatus">Searching...</div>
+        </div>
+        <div class="stat-box highlight">
+          <div class="stat-label">Optimal Objective (z*)</div>
+          <div class="stat-value" id="bestIntObj">—</div>
+          <div class="stat-sub" id="gapSub">Incumbent Lower Bound</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Explored Nodes</div>
+          <div class="stat-value" id="exploredCount">0</div>
+          <div class="stat-sub" id="totalNodesSub">Total generated: 0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Pruned Nodes</div>
+          <div class="stat-value" id="prunedCount">0</div>
+          <div class="stat-sub" id="prunedBreakdown">0 bound, 0 infeas.</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT COLUMN: Interactive Search Tree, Node Inspector & 2D Graphical Plot -->
+  <main class="workspace-grid">
+    <!-- Interactive Tree Card -->
+    <div class="card" style="margin-bottom:0;">
+      <div class="card-title">
+        <span>5. Dynamic Branch-and-Bound Search Tree</span>
+        <span style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">Click any node to inspect</span>
+      </div>
+
+      <div class="step-banner">
+        <span id="stepNarration">Click <strong>Step &rarr;</strong> or <strong>Solve All</strong> to trace the Branch-and-Bound algorithm.</span>
+        <span class="step-counter" id="stepCounter">Step 0 / 0</span>
+      </div>
+
+      <div class="tree-wrapper">
+        <svg id="treeSvg" width="960" height="440" viewbox="0 0 960 440"></svg>
+      </div>
+
+      <div class="legend">
+        <span class="legend-item"><span class="dot" style="background:#3b82f6;"></span>Active / Unexplored</span>
+        <span class="legend-item"><span class="dot" style="background:#f59e0b;"></span>Branched (Fractional)</span>
+        <span class="legend-item"><span class="dot" style="background:#10b981;"></span>Integer Feasible (&#9733; Optimal)</span>
+        <span class="legend-item"><span class="dot" style="background:#8b5cf6;"></span>Pruned by Bound</span>
+        <span class="legend-item"><span class="dot" style="background:#ef4444;"></span>Pruned by Infeasibility</span>
+      </div>
+    </div>
+
+    <!-- Bottom Split: Node Inspector + Feasible Region Visualizer -->
+    <div class="bottom-split">
+      <!-- Node Inspector & Node Log -->
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-title">
+          <span>6. Node Inspector</span>
+          <span id="inspBadge" class="status-pill pill-open">Node 0</span>
+        </div>
+
+        <div class="inspector-grid">
+          <div class="insp-item">
+            <div class="insp-k">Node ID &amp; Depth</div>
+            <div class="insp-v" id="inspIdDepth">Node 0 (Depth 0)</div>
+          </div>
+          <div class="insp-item">
+            <div class="insp-k">Node Status</div>
+            <div class="insp-v" id="inspStatus">Root LP Relaxation</div>
+          </div>
+          <div class="insp-item">
+            <div class="insp-k">LP Solution (x&#8321;, x&#8322;)</div>
+            <div class="insp-v" id="inspSol">(4.89, 2.22)</div>
+          </div>
+          <div class="insp-item">
+            <div class="insp-k">LP Objective Value (z)</div>
+            <div class="insp-v" id="inspZ">63.56</div>
+          </div>
+          <div class="insp-item full">
+            <div class="insp-k">Active Variable Bounds (Branching Path)</div>
+            <div class="insp-v" id="inspBounds">0 &le; x&#8321; &le; &infin;, &nbsp; 0 &le; x&#8322; &le; &infin;</div>
+          </div>
+          <div class="insp-item full">
+            <div class="insp-k">Algorithm Decision &amp; Reasoning</div>
+            <div class="insp-v" id="inspReason" style="font-weight:500; font-size:0.84rem;">—</div>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Node</th>
+                <th>Branch Rule</th>
+                <th>(x&#8321;, x&#8322;)</th>
+                <th>z</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="nodeTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2D Feasible Region & Integer Lattice Plot -->
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-title">
+          <span>7. Feasible Region &amp; Integer Lattice</span>
+          <span style="font-size:0.76rem; color:var(--text-muted);" id="plotSubtitle">Viewing Node 0</span>
+        </div>
+        <div class="plot-wrapper">
+          <svg id="regionSvg" width="420" height="360" viewbox="0 0 420 360"></svg>
+          <div class="legend" style="justify-content:center;">
+            <span class="legend-item"><span class="dot" style="background:rgba(0,103,71,0.22); border:1px solid #006747;"></span>Node Feasible Region</span>
+            <span class="legend-item"><span class="dot" style="background:#94a3b8; border-radius:50%;"></span>Integer Lattice</span>
+            <span class="legend-item"><span class="dot" style="background:#f59e0b; border-radius:50%;"></span>Node LP Optimum</span>
+            <span class="legend-item"><span class="dot" style="background:#10b981; border-radius:50%;"></span>Best Integer (z*)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * DYNAMIC BRANCH-AND-BOUND SOLVER FOR 2-VARIABLE INTEGER LINEAR PROGRAMMING
+ * ============================================================================
+ * Implements:
+ * 1. Exact 2D LP Relaxation Solver via half-plane intersection & vertex evaluation
+ * 2. Dynamic Branch-and-Bound Engine (Branching, Bounding, Pruning)
+ * 3. Step-by-step execution trace for interactive playback & node inspection
+ * 4. Dynamic SVG Search Tree & 2D Feasible Region / Integer Lattice Renderer
+ */
+
+const EPS = 1e-7;
+
+function isInt(val) {
+  return Math.abs(val - Math.round(val)) < EPS;
+}
+
+function fmtNum(val) {
+  if (val === null || val === undefined || !isFinite(val)) return "—";
+  if (isInt(val)) return String(Math.round(val));
+  return val.toFixed(2);
+}
+
+/**
+ * Solves the 2D LP Relaxation:
+ *   Maximize c1*x1 + c2*x2
+ *   Subject to:
+ *     a11*x1 + a12*x2 <= b1
+ *     a21*x1 + a22*x2 <= b2
+ *     lb1 <= x1 <= ub1
+ *     lb2 <= x2 <= ub2
+ */
+function solveLPRelaxation(model, bounds) {
+  const { c1, c2, a11, a12, b1, a21, a22, b2 } = model;
+  const { lb1, ub1, lb2, ub2 } = bounds;
+
+  if (lb1 > ub1 + EPS || lb2 > ub2 + EPS) {
+    return { feasible: false };
+  }
+
+  // Represent all linear constraints in form: p*x1 + q*x2 <= r
+  const constraints = [
+    { p: a11, q: a12, r: b1 },
+    { p: a21, q: a22, r: b2 },
+    { p: -1,  q: 0,   r: -lb1 },
+    { p: 1,   q: 0,   r: ub1 },
+    { p: 0,   q: -1,  r: -lb2 },
+    { p: 0,   q: 1,   r: ub2 }
+  ];
+
+  // Generate candidate extreme points from all pairwise line intersections
+  const candidates = [];
+  for (let i = 0; i < constraints.length; i++) {
+    for (let j = i + 1; j < constraints.length; j++) {
+      const cA = constraints[i];
+      const cB = constraints[j];
+      if (!isFinite(cA.r) || !isFinite(cB.r)) continue;
+
+      const det = cA.p * cB.q - cA.q * cB.p;
+      if (Math.abs(det) < 1e-10) continue;
+
+      const x1 = (cA.r * cB.q - cA.q * cB.r) / det;
+      const x2 = (cA.p * cB.r - cA.r * cB.p) / det;
+      candidates.push({ x1, x2 });
+    }
+  }
+
+  // Filter feasible vertices
+  const feasibleVertices = [];
+  for (const pt of candidates) {
+    let ok = true;
+    for (const c of constraints) {
+      if (c.p * pt.x1 + c.q * pt.x2 > c.r + EPS) {
+        ok = false;
+        break;
+      }
+    }
+    if (ok) {
+      // Avoid duplicates
+      const exists = feasibleVertices.some(
+        v => Math.abs(v.x1 - pt.x1) < EPS && Math.abs(v.x2 - pt.x2) < EPS
+      );
+      if (!exists) {
+        feasibleVertices.push({
+          x1: Math.abs(pt.x1) < EPS ? 0 : pt.x1,
+          x2: Math.abs(pt.x2) < EPS ? 0 : pt.x2
+        });
+      }
+    }
+  }
+
+  if (feasibleVertices.length === 0) {
+    return { feasible: false };
+  }
+
+  // Sort vertices counter-clockwise around centroid for polygon drawing
+  const cx = feasibleVertices.reduce((s, v) => s + v.x1, 0) / feasibleVertices.length;
+  const cy = feasibleVertices.reduce((s, v) => s + v.x2, 0) / feasibleVertices.length;
+  feasibleVertices.sort((a, b) => Math.atan2(a.x2 - cy, a.x1 - cx) - Math.atan2(b.x2 - cy, b.x1 - cx));
+
+  // Find optimal vertex
+  let bestVertex = null;
+  let bestZ = -Infinity;
+  for (const v of feasibleVertices) {
+    const z = c1 * v.x1 + c2 * v.x2;
+    if (z > bestZ + EPS) {
+      bestZ = z;
+      bestVertex = v;
+    }
+  }
+
+  // Clean near-integer numerical noise
+  const optX1 = isInt(bestVertex.x1) ? Math.round(bestVertex.x1) : bestVertex.x1;
+  const optX2 = isInt(bestVertex.x2) ? Math.round(bestVertex.x2) : bestVertex.x2;
+  const optZ = c1 * optX1 + c2 * optX2;
+
+  return {
+    feasible: true,
+    x1: optX1,
+    x2: optX2,
+    z: optZ,
+    vertices: feasibleVertices,
+    isInteger: isInt(optX1) && isInt(optX2)
+  };
+}
+
+/**
+ * Runs the complete Branch-and-Bound algorithm dynamically and records every step
+ * so the user can step forward, backward, or inspect any node at any point.
+ */
+function runBranchAndBound(model, strategy = "best-first") {
+  const nodes = [];
+  const snapshots = [];
+
+  let nextId = 0;
+  let incumbentZ = -Infinity;
+  let incumbentSol = null;
+  let incumbentNodeId = null;
+
+  // Create Root Node (Node 0)
+  const rootBounds = { lb1: 0, ub1: Infinity, lb2: 0, ub2: Infinity };
+  const rootLP = solveLPRelaxation(model, rootBounds);
+
+  const rootNode = {
+    id: nextId++,
+    parentId: null,
+    depth: 0,
+    branchLabel: "Root LP",
+    bounds: rootBounds,
+    lp: rootLP,
+    status: "open", // open | branched | integer | pruned-bound | pruned-infeasible
+    reason: "Root LP relaxation created and queued for evaluation.",
+    children: []
+  };
+  nodes.push(rootNode);
+
+  const openQueue = [rootNode.id];
+
+  function recordSnapshot(activeNodeId, message) {
+    snapshots.push({
+      activeNodeId,
+      message,
+      incumbentZ,
+      incumbentSol: incumbentSol ? { ...incumbentSol } : null,
+      incumbentNodeId,
+      nodesState: nodes.map(n => ({
+        ...n,
+        bounds: { ...n.bounds },
+        lp: { ...n.lp },
+        children: [...n.children]
+      }))
+    });
+  }
+
+  recordSnapshot(
+    rootNode.id,
+    rootLP.feasible
+      ? `Initialized Root Node 0: LP Relaxation z = ${fmtNum(rootLP.z)} at (${fmtNum(rootLP.x1)}, ${fmtNum(rootLP.x2)}).`
+      : `Initialized Root Node 0: LP Relaxation is infeasible.`
+  );
+
+  while (openQueue.length > 0) {
+    // Select next node based on chosen strategy
+    let queueIdx = 0;
+    if (strategy === "best-first") {
+      let bestScore = -Infinity;
+      for (let i = 0; i < openQueue.length; i++) {
+        const cand = nodes[openQueue[i]];
+        const score = cand.lp.feasible ? cand.lp.z : Infinity;
+        if (score > bestScore + EPS) {
+          bestScore = score;
+          queueIdx = i;
+        }
+      }
+    } else {
+      // Depth-first (LIFO)
+      queueIdx = openQueue.length - 1;
+    }
+
+    const currentId = openQueue.splice(queueIdx, 1)[0];
+    const node = nodes[currentId];
+
+    // 1. Check Infeasibility
+    if (!node.lp.feasible) {
+      node.status = "pruned-infeasible";
+      node.reason = "Pruned by infeasibility: added branching constraint has no feasible LP region.";
+      recordSnapshot(node.id, `Node ${node.id} (${node.branchLabel}): Infeasible LP subproblem -> Pruned.`);
+      continue;
+    }
+
+    // 2. Check Bounding Condition (z_LP <= incumbentZ)
+    if (node.lp.z <= incumbentZ + EPS) {
+      node.status = "pruned-bound";
+      node.reason = `Pruned by bound: LP upper bound z = ${fmtNum(node.lp.z)} <= current incumbent z* = ${fmtNum(incumbentZ)}.`;
+      recordSnapshot(
+        node.id,
+        `Node ${node.id} (${node.branchLabel}): z = ${fmtNum(node.lp.z)} <= z* = ${fmtNum(incumbentZ)} -> Pruned by bound.`
+      );
+      continue;
+    }
+
+    // 3. Check Integer Feasibility
+    if (node.lp.isInteger) {
+      node.status = "integer";
+      if (node.lp.z > incumbentZ + EPS) {
+        incumbentZ = node.lp.z;
+        incumbentSol = { x1: node.lp.x1, x2: node.lp.x2 };
+        incumbentNodeId = node.id;
+        node.reason = `New Best Incumbent! All variables are integer (${node.lp.x1}, ${node.lp.x2}) with z* = ${fmtNum(incumbentZ)}.`;
+
+        // Also fathom any open nodes whose bound is now <= new incumbentZ
+        for (let k = openQueue.length - 1; k >= 0; k--) {
+          const qNode = nodes[openQueue[k]];
+          if (qNode.lp.feasible && qNode.lp.z <= incumbentZ + EPS) {
+            qNode.status = "pruned-bound";
+            qNode.reason = `Pruned by bound after Node ${node.id} updated z* to ${fmtNum(incumbentZ)}.`;
+            openQueue.splice(k, 1);
+          }
+        }
+
+        recordSnapshot(
+          node.id,
+          `Node ${node.id} (${node.branchLabel}): Integer solution (${node.lp.x1}, ${node.lp.x2}) found! New incumbent z* = ${fmtNum(incumbentZ)}.`
+        );
+      } else {
+        node.reason = `Integer solution (${node.lp.x1}, ${node.lp.x2}) with z = ${fmtNum(node.lp.z)} does not beat incumbent z* = ${fmtNum(incumbentZ)}.`;
+        recordSnapshot(
+          node.id,
+          `Node ${node.id} (${node.branchLabel}): Suboptimal integer solution z = ${fmtNum(node.lp.z)} -> Fathomed.`
+        );
+      }
+      continue;
+    }
+
+    // 4. Branching Step: Pick a fractional variable
+    const frac1 = Math.abs(node.lp.x1 - Math.round(node.lp.x1));
+    const frac2 = Math.abs(node.lp.x2 - Math.round(node.lp.x2));
+
+    let branchVar = "x1";
+    let branchVal = node.lp.x1;
+    if (!isInt(node.lp.x1) && !isInt(node.lp.x2)) {
+      // Branch on x1 first when both fractional (standard textbook convention), or closer to 0.5
+      branchVar = "x1";
+      branchVal = node.lp.x1;
+    } else if (!isInt(node.lp.x2)) {
+      branchVar = "x2";
+      branchVal = node.lp.x2;
+    }
+
+    const floorVal = Math.floor(branchVal);
+    const ceilVal = Math.ceil(branchVal);
+
+    const leftBounds = { ...node.bounds };
+    const rightBounds = { ...node.bounds };
+
+    let leftLabel = "";
+    let rightLabel = "";
+
+    if (branchVar === "x1") {
+      leftBounds.ub1 = Math.min(leftBounds.ub1, floorVal);
+      rightBounds.lb1 = Math.max(rightBounds.lb1, ceilVal);
+      leftLabel = `x₁ ≤ ${floorVal}`;
+      rightLabel = `x₁ ≥ ${ceilVal}`;
+    } else {
+      leftBounds.ub2 = Math.min(leftBounds.ub2, floorVal);
+      rightBounds.lb2 = Math.max(rightBounds.lb2, ceilVal);
+      leftLabel = `x₂ ≤ ${floorVal}`;
+      rightLabel = `x₂ ≥ ${ceilVal}`;
+    }
+
+    const leftChild = {
+      id: nextId++,
+      parentId: node.id,
+      depth: node.depth + 1,
+      branchLabel: leftLabel,
+      bounds: leftBounds,
+      lp: solveLPRelaxation(model, leftBounds),
+      status: "open",
+      reason: `Created from Node ${node.id} by adding ${leftLabel}. Awaiting evaluation.`,
+      children: []
+    };
+
+    const rightChild = {
+      id: nextId++,
+      parentId: node.id,
+      depth: node.depth + 1,
+      branchLabel: rightLabel,
+      bounds: rightBounds,
+      lp: solveLPRelaxation(model, rightBounds),
+      status: "open",
+      reason: `Created from Node ${node.id} by adding ${rightLabel}. Awaiting evaluation.`,
+      children: []
+    };
+
+    nodes.push(leftChild, rightChild);
+    node.children.push(leftChild.id, rightChild.id);
+    node.status = "branched";
+    node.reason = `Fractional solution (${fmtNum(node.lp.x1)}, ${fmtNum(node.lp.x2)}), z = ${fmtNum(node.lp.z)} > z*. Branched on ${branchVar === "x1" ? "x₁" : "x₂"} (${leftLabel} and ${rightLabel}).`;
+
+    // Push right then left so left is popped first in LIFO
+    openQueue.push(rightChild.id, leftChild.id);
+
+    recordSnapshot(
+      node.id,
+      `Node ${node.id}: Fractional (${fmtNum(node.lp.x1)}, ${fmtNum(node.lp.x2)}), z = ${fmtNum(node.lp.z)} -> Branched into ${leftLabel} (Node ${leftChild.id}) & ${rightLabel} (Node ${rightChild.id}).`
+    );
+  }
+
+  // Final completion snapshot
+  const finalMsg = incumbentSol
+    ? `Algorithm Complete! Optimal Integer Solution: (x₁*, x₂*) = (${incumbentSol.x1}, ${incumbentSol.x2}) with z* = ${fmtNum(incumbentZ)}.`
+    : `Algorithm Complete! No integer feasible solution exists.`;
+  recordSnapshot(incumbentNodeId !== null ? incumbentNodeId : 0, finalMsg);
+
+  return { nodes, snapshots, rootLP };
+}
+
+// ============================================================================
+// UI STATE & RENDERING
+// ============================================================================
+
+let currentModel = {
+  c1: 8, c2: 11,
+  a11: 5, a12: 7, b1: 40,
+  a21: 4, a22: 2, b2: 24
+};
+
+let simulation = null;
+let currentStep = 0;
+let selectedNodeId = 0;
+let playTimer = null;
+
+function stopAutoPlay() {
+  if (playTimer) {
+    clearInterval(playTimer);
+    playTimer = null;
+    document.getElementById("playBtn").innerHTML = "&#9654; Auto-Play";
+  }
+}
+
+function updateFormulationCard() {
+  const m = currentModel;
+  document.getElementById("formulationDisplay").innerHTML = `
+    <div class="math-label">Maximize Objective</div>
+    <div class="math-row"><strong>z = ${m.c1}x<sub>1</sub> + ${m.c2}x<sub>2</sub></strong></div>
+    <div class="math-label" style="margin-top:0.5rem;">Subject To</div>
+    <div class="math-row">${m.a11}x<sub>1</sub> + ${m.a12}x<sub>2</sub> &le; ${m.b1}</div>
+    <div class="math-row">${m.a21}x<sub>1</sub> + ${m.a22}x<sub>2</sub> &le; ${m.b2}</div>
+    <div class="math-row">x<sub>1</sub>, x<sub>2</sub> &ge; 0, &nbsp; x<sub>1</sub>, x<sub>2</sub> &isin; &#8484;</div>
+  `;
+
+  const r = simulation.rootLP;
+  if (r.feasible) {
+    document.getElementById("lpSolVal").textContent = `(${fmtNum(r.x1)}, ${fmtNum(r.x2)})`;
+    document.getElementById("lpExactFrac").textContent = r.isInteger ? "Already Integer!" : "Continuous Optimum";
+    document.getElementById("lpObjVal").textContent = fmtNum(r.z);
+    document.getElementById("lpObjFrac").textContent = "Root Upper Bound";
+  } else {
+    document.getElementById("lpSolVal").textContent = "Infeasible";
+    document.getElementById("lpExactFrac").textContent = "Empty feasible region";
+    document.getElementById("lpObjVal").textContent = "—";
+    document.getElementById("lpObjFrac").textContent = "No upper bound";
+  }
+}
+
+function rebuildSimulation(jumpToEnd = false) {
+  stopAutoPlay();
+  const strategy = document.getElementById("strategySelect").value;
+  simulation = runBranchAndBound(currentModel, strategy);
+  updateFormulationCard();
+  currentStep = jumpToEnd ? simulation.snapshots.length - 1 : 0;
+  selectedNodeId = simulation.snapshots[currentStep].activeNodeId || 0;
+  renderAll();
+}
+
+function renderAll() {
+  const snap = simulation.snapshots[currentStep];
+  const nodes = snap.nodesState;
+
+  // Controls state
+  document.getElementById("stepBackBtn").disabled = currentStep === 0;
+  document.getElementById("stepForwardBtn").disabled = currentStep >= simulation.snapshots.length - 1;
+  document.getElementById("stepCounter").textContent = `Step ${currentStep} / ${simulation.snapshots.length - 1}`;
+  document.getElementById("stepNarration").innerHTML = snap.message;
+
+  // Results summary
+  const explored = nodes.filter(n => n.status !== "open").length;
+  const prunedBound = nodes.filter(n => n.status === "pruned-bound").length;
+  const prunedInfeas = nodes.filter(n => n.status === "pruned-infeasible").length;
+
+  document.getElementById("exploredCount").textContent = explored;
+  document.getElementById("totalNodesSub").textContent = `Total nodes in tree: ${nodes.length}`;
+  document.getElementById("prunedCount").textContent = prunedBound + prunedInfeas;
+  document.getElementById("prunedBreakdown").textContent = `${prunedBound} bound, ${prunedInfeas} infeas.`;
+
+  if (snap.incumbentSol) {
+    document.getElementById("bestIntSol").textContent = `(${snap.incumbentSol.x1}, ${snap.incumbentSol.x2})`;
+    document.getElementById("bestIntObj").textContent = fmtNum(snap.incumbentZ);
+    document.getElementById("bestIntStatus").textContent =
+      currentStep === simulation.snapshots.length - 1
+        ? `Optimal at Node ${snap.incumbentNodeId}`
+        : `Incumbent (Node ${snap.incumbentNodeId})`;
+    if (simulation.rootLP.feasible) {
+      const gap = ((simulation.rootLP.z - snap.incumbentZ) / simulation.rootLP.z) * 100;
+      document.getElementById("gapSub").textContent = `LP Gap: ${gap.toFixed(2)}%`;
+    }
+  } else {
+    document.getElementById("bestIntSol").textContent = "None yet";
+    document.getElementById("bestIntObj").textContent = "—";
+    document.getElementById("bestIntStatus").textContent =
+      currentStep === simulation.snapshots.length - 1 ? "Infeasible IP" : "Searching...";
+    document.getElementById("gapSub").textContent = "Incumbent Lower Bound";
+  }
+
+  // Ensure selectedNodeId exists in current snapshot
+  if (!nodes[selectedNodeId]) {
+    selectedNodeId = snap.activeNodeId || 0;
+  }
+
+  renderTreeSVG(nodes, snap);
+  renderNodeInspector(nodes[selectedNodeId], snap);
+  renderNodeTable(nodes, snap);
+  renderFeasibleRegionSVG(nodes[selectedNodeId], snap);
+}
+
+function getStatusMeta(status, isBestIncumbent) {
+  if (status === "integer") {
+    return {
+      label: isBestIncumbent ? "★ Optimal / Incumbent" : "Integer Feasible",
+      fill: "#ecfdf5",
+      stroke: "#10b981",
+      badgeBg: "#10b981",
+      pillClass: "pill-integer"
+    };
+  }
+  if (status === "branched") {
+    return {
+      label: "Branched (Fractional)",
+      fill: "#fffbeb",
+      stroke: "#f59e0b",
+      badgeBg: "#d97706",
+      pillClass: "pill-branched"
+    };
+  }
+  if (status === "pruned-bound") {
+    return {
+      label: "Pruned (Bound)",
+      fill: "#f5f3ff",
+      stroke: "#8b5cf6",
+      badgeBg: "#7c3aed",
+      pillClass: "pill-bound"
+    };
+  }
+  if (status === "pruned-infeasible") {
+    return {
+      label: "Pruned (Infeasible)",
+      fill: "#fef2f2",
+      stroke: "#ef4444",
+      badgeBg: "#dc2626",
+      pillClass: "pill-infeasible"
+    };
+  }
+  return {
+    label: "Unexplored (Open)",
+    fill: "#eff6ff",
+    stroke: "#3b82f6",
+    badgeBg: "#2563eb",
+    pillClass: "pill-open"
+  };
+}
+
+function renderTreeSVG(nodes, snap) {
+  const svg = document.getElementById("treeSvg");
+  svg.innerHTML = "";
+
+  // Compute tidy tree layout using recursive leaf counting
+  const nodeW = 148;
+  const nodeH = 74;
+  const hGap = 24;
+  const vGap = 108;
+
+  function computeLeafWidth(nodeId) {
+    const n = nodes[nodeId];
+    if (!n.children || n.children.length === 0) {
+      n._width = nodeW + hGap;
+      return n._width;
+    }
+    let sum = 0;
+    for (const cid of n.children) {
+      sum += computeLeafWidth(cid);
+    }
+    n._width = Math.max(nodeW + hGap, sum);
+    return n._width;
+  }
+
+  computeLeafWidth(0);
+
+  const totalW = Math.max(920, nodes[0]._width + 40);
+  let maxDepth = 0;
+  nodes.forEach(n => { if (n.depth > maxDepth) maxDepth = n.depth; });
+  const totalH = Math.max(420, (maxDepth + 1) * vGap + 70);
+
+  svg.setAttribute("width", totalW);
+  svg.setAttribute("height", totalH);
+  svg.setAttribute("viewBox", `0 0 ${totalW} ${totalH}`);
+
+  function assignCoords(nodeId, leftX) {
+    const n = nodes[nodeId];
+    n._x = leftX + n._width / 2;
+    n._y = 48 + n.depth * vGap;
+
+    let childLeft = leftX;
+    for (const cid of n.children) {
+      assignCoords(cid, childLeft);
+      childLeft += nodes[cid]._width;
+    }
+  }
+
+  assignCoords(0, (totalW - nodes[0]._width) / 2);
+
+  // Draw edges first
+  for (const n of nodes) {
+    for (const cid of n.children) {
+      const child = nodes[cid];
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", n._x);
+      line.setAttribute("y1", n._y + nodeH / 2);
+      line.setAttribute("x2", child._x);
+      line.setAttribute("y2", child._y - nodeH / 2);
+      line.setAttribute("stroke", "#94a3b8");
+      line.setAttribute("stroke-width", "2");
+      svg.appendChild(line);
+
+      // Edge label pill
+      const midX = (n._x + child._x) / 2;
+      const midY = (n._y + nodeH / 2 + child._y - nodeH / 2) / 2;
+
+      const labelBg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      labelBg.setAttribute("x", midX - 30);
+      labelBg.setAttribute("y", midY - 10);
+      labelBg.setAttribute("width", 60);
+      labelBg.setAttribute("height", 19);
+      labelBg.setAttribute("rx", 5);
+      labelBg.setAttribute("fill", "#ffffff");
+      labelBg.setAttribute("stroke", "#cbd5e1");
+      svg.appendChild(labelBg);
+
+      const edgeText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      edgeText.setAttribute("x", midX);
+      edgeText.setAttribute("y", midY + 3);
+      edgeText.setAttribute("text-anchor", "middle");
+      edgeText.setAttribute("font-size", "11");
+      edgeText.setAttribute("font-weight", "700");
+      edgeText.setAttribute("fill", "#1e293b");
+      edgeText.textContent = child.branchLabel;
+      svg.appendChild(edgeText);
+    }
+  }
+
+  // Draw nodes
+  for (const n of nodes) {
+    const isBest = snap.incumbentNodeId === n.id;
+    const isSelected = selectedNodeId === n.id;
+    const isActiveStep = snap.activeNodeId === n.id;
+    const meta = getStatusMeta(n.status, isBest);
+
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.style.cursor = "pointer";
+    g.addEventListener("click", () => {
+      selectedNodeId = n.id;
+      renderAll();
+    });
+
+    // Selection glow ring
+    if (isSelected || isActiveStep) {
+      const ring = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      ring.setAttribute("x", n._x - nodeW / 2 - 4);
+      ring.setAttribute("y", n._y - nodeH / 2 - 4);
+      ring.setAttribute("width", nodeW + 8);
+      ring.setAttribute("height", nodeH + 8);
+      ring.setAttribute("rx", 12);
+      ring.setAttribute("fill", "none");
+      ring.setAttribute("stroke", isSelected ? "#0f172a" : "#006747");
+      ring.setAttribute("stroke-width", isSelected ? "2.5" : "2");
+      ring.setAttribute("stroke-dasharray", isSelected ? "none" : "4 2");
+      g.appendChild(ring);
+    }
+
+    const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    rect.setAttribute("x", n._x - nodeW / 2);
+    rect.setAttribute("y", n._y - nodeH / 2);
+    rect.setAttribute("width", nodeW);
+    rect.setAttribute("height", nodeH);
+    rect.setAttribute("rx", 9);
+    rect.setAttribute("fill", meta.fill);
+    rect.setAttribute("stroke", meta.stroke);
+    rect.setAttribute("stroke-width", isBest ? "2.5" : "1.8");
+    g.appendChild(rect);
+
+    // Header bar
+    const hdr = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    hdr.setAttribute("x", n._x - nodeW / 2);
+    hdr.setAttribute("y", n._y - nodeH / 2);
+    hdr.setAttribute("width", nodeW);
+    hdr.setAttribute("height", 20);
+    hdr.setAttribute("rx", 8);
+    hdr.setAttribute("fill", meta.badgeBg);
+    g.appendChild(hdr);
+
+    const titleTxt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    titleTxt.setAttribute("x", n._x);
+    titleTxt.setAttribute("y", n._y - nodeH / 2 + 14);
+    titleTxt.setAttribute("text-anchor", "middle");
+    titleTxt.setAttribute("font-size", "10.5");
+    titleTxt.setAttribute("font-weight", "700");
+    titleTxt.setAttribute("fill", "#ffffff");
+    titleTxt.textContent = `Node ${n.id}${isBest ? " ★ BEST" : ""}`;
+    g.appendChild(titleTxt);
+
+    // Solution & Objective text
+    const solTxt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    solTxt.setAttribute("x", n._x);
+    solTxt.setAttribute("y", n._y + 4);
+    solTxt.setAttribute("text-anchor", "middle");
+    solTxt.setAttribute("font-size", "11.5");
+    solTxt.setAttribute("font-weight", "700");
+    solTxt.setAttribute("fill", "#0f172a");
+    solTxt.textContent = n.lp.feasible
+      ? `(${fmtNum(n.lp.x1)}, ${fmtNum(n.lp.x2)}) | z=${fmtNum(n.lp.z)}`
+      : "Infeasible";
+    g.appendChild(solTxt);
+
+    const statusTxt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    statusTxt.setAttribute("x", n._x);
+    statusTxt.setAttribute("y", n._y + 23);
+    statusTxt.setAttribute("text-anchor", "middle");
+    statusTxt.setAttribute("font-size", "10");
+    statusTxt.setAttribute("font-weight", "600");
+    statusTxt.setAttribute("fill", meta.badgeBg);
+    statusTxt.textContent = meta.label;
+    g.appendChild(statusTxt);
+
+    svg.appendChild(g);
+  }
+}
+
+function renderNodeInspector(node, snap) {
+  const isBest = snap.incumbentNodeId === node.id;
+  const meta = getStatusMeta(node.status, isBest);
+
+  const badge = document.getElementById("inspBadge");
+  badge.className = `status-pill ${meta.pillClass}`;
+  badge.textContent = `Node ${node.id}`;
+
+  document.getElementById("inspIdDepth").textContent = `Node ${node.id} (Depth ${node.depth})`;
+  document.getElementById("inspStatus").textContent = meta.label;
+
+  if (node.lp.feasible) {
+    document.getElementById("inspSol").textContent = `x₁ = ${fmtNum(node.lp.x1)},  x₂ = ${fmtNum(node.lp.x2)}`;
+    document.getElementById("inspZ").textContent = fmtNum(node.lp.z);
+  } else {
+    document.getElementById("inspSol").textContent = "Infeasible";
+    document.getElementById("inspZ").textContent = "—";
+  }
+
+  const ub1Str = isFinite(node.bounds.ub1) ? node.bounds.ub1 : "∞";
+  const ub2Str = isFinite(node.bounds.ub2) ? node.bounds.ub2 : "∞";
+  document.getElementById("inspBounds").innerHTML =
+    `${node.bounds.lb1} &le; x<sub>1</sub> &le; ${ub1Str}, &nbsp;&nbsp; ${node.bounds.lb2} &le; x<sub>2</sub> &le; ${ub2Str}`;
+
+  document.getElementById("inspReason").textContent = node.reason;
+}
+
+function renderNodeTable(nodes, snap) {
+  const tbody = document.getElementById("nodeTableBody");
+  tbody.innerHTML = "";
+
+  for (const n of nodes) {
+    const isBest = snap.incumbentNodeId === n.id;
+    const meta = getStatusMeta(n.status, isBest);
+    const tr = document.createElement("tr");
+    if (n.id === selectedNodeId) tr.className = "selected-row";
+    tr.addEventListener("click", () => {
+      selectedNodeId = n.id;
+      renderAll();
+    });
+
+    tr.innerHTML = `
+      <td><strong>#${n.id}</strong></td>
+      <td>${n.branchLabel}</td>
+      <td>${n.lp.feasible ? `(${fmtNum(n.lp.x1)}, ${fmtNum(n.lp.x2)})` : "Infeasible"}</td>
+      <td><strong>${n.lp.feasible ? fmtNum(n.lp.z) : "—"}</strong></td>
+      <td><span class="status-pill ${meta.pillClass}" style="font-size:0.7rem;">${meta.label}</span></td>
+    `;
+    tbody.appendChild(tr);
+  }
+}
+
+function renderFeasibleRegionSVG(node, snap) {
+  const svg = document.getElementById("regionSvg");
+  svg.innerHTML = "";
+  document.getElementById("plotSubtitle").textContent = `Viewing Node ${node.id} (${node.branchLabel})`;
+
+  const m = currentModel;
+  const rootVerts = simulation.rootLP.feasible ? simulation.rootLP.vertices : [{ x1: 8, x2: 8 }];
+  const maxX1 = Math.max(7, Math.ceil(Math.max(...rootVerts.map(v => v.x1)) + 1));
+  const maxX2 = Math.max(7, Math.ceil(Math.max(...rootVerts.map(v => v.x2)) + 1));
+
+  const padL = 42, padB = 38, padT = 20, padR = 20;
+  const plotW = 420 - padL - padR;
+  const plotH = 360 - padT - padB;
+
+  const toSvgX = x => padL + (x / maxX1) * plotW;
+  const toSvgY = y => padT + plotH - (y / maxX2) * plotH;
+
+  // Grid lines & axis ticks
+  for (let gx = 0; gx <= maxX1; gx++) {
+    const sx = toSvgX(gx);
+    const gl = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    gl.setAttribute("x1", sx); gl.setAttribute("y1", padT);
+    gl.setAttribute("x2", sx); gl.setAttribute("y2", padT + plotH);
+    gl.setAttribute("stroke", gx === 0 ? "#475569" : "#e2e8f0");
+    gl.setAttribute("stroke-width", gx === 0 ? "1.8" : "1");
+    svg.appendChild(gl);
+
+    const lbl = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    lbl.setAttribute("x", sx); lbl.setAttribute("y", padT + plotH + 16);
+    lbl.setAttribute("text-anchor", "middle");
+    lbl.setAttribute("font-size", "10.5");
+    lbl.setAttribute("fill", "#475569");
+    lbl.textContent = gx;
+    svg.appendChild(lbl);
+  }
+
+  for (let gy = 0; gy <= maxX2; gy++) {
+    const sy = toSvgY(gy);
+    const gl = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    gl.setAttribute("x1", padL); gl.setAttribute("y1", sy);
+    gl.setAttribute("x2", padL + plotW); gl.setAttribute("y2", sy);
+    gl.setAttribute("stroke", gy === 0 ? "#475569" : "#e2e8f0");
+    gl.setAttribute("stroke-width", gy === 0 ? "1.8" : "1");
+    svg.appendChild(gl);
+
+    const lbl = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    lbl.setAttribute("x", padL - 10); lbl.setAttribute("y", sy + 3.5);
+    lbl.setAttribute("text-anchor", "end");
+    lbl.setAttribute("font-size", "10.5");
+    lbl.setAttribute("fill", "#475569");
+    lbl.textContent = gy;
+    svg.appendChild(lbl);
+  }
+
+  // Root feasible polygon (light dashed outline)
+  if (simulation.rootLP.feasible) {
+    const pts = simulation.rootLP.vertices.map(v => `${toSvgX(v.x1)},${toSvgY(v.x2)}`).join(" ");
+    const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+    poly.setAttribute("points", pts);
+    poly.setAttribute("fill", "rgba(148, 163, 184, 0.12)");
+    poly.setAttribute("stroke", "#94a3b8");
+    poly.setAttribute("stroke-width", "1.5");
+    poly.setAttribute("stroke-dasharray", "4 3");
+    svg.appendChild(poly);
+  }
+
+  // Active node feasible polygon
+  if (node.lp.feasible && node.lp.vertices.length >= 2) {
+    const pts = node.lp.vertices.map(v => `${toSvgX(v.x1)},${toSvgY(v.x2)}`).join(" ");
+    const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+    poly.setAttribute("points", pts);
+    poly.setAttribute("fill", "rgba(0, 103, 71, 0.24)");
+    poly.setAttribute("stroke", "#006747");
+    poly.setAttribute("stroke-width", "2.2");
+    svg.appendChild(poly);
+  }
+
+  // Integer lattice dots
+  for (let ix = 0; ix <= maxX1; ix++) {
+    for (let iy = 0; iy <= maxX2; iy++) {
+      const inRoot =
+        m.a11 * ix + m.a12 * iy <= m.b1 + EPS &&
+        m.a21 * ix + m.a22 * iy <= m.b2 + EPS;
+      const inNode =
+        inRoot &&
+        ix >= node.bounds.lb1 - EPS &&
+        ix <= node.bounds.ub1 + EPS &&
+        iy >= node.bounds.lb2 - EPS &&
+        iy <= node.bounds.ub2 + EPS;
+
+      const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      dot.setAttribute("cx", toSvgX(ix));
+      dot.setAttribute("cy", toSvgY(iy));
+      dot.setAttribute("r", inNode ? "3.6" : "2.2");
+      dot.setAttribute("fill", inNode ? "#006747" : (inRoot ? "#94a3b8" : "#cbd5e1"));
+      svg.appendChild(dot);
+    }
+  }
+
+  // Plot Node LP Optimum
+  if (node.lp.feasible) {
+    const lpDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    lpDot.setAttribute("cx", toSvgX(node.lp.x1));
+    lpDot.setAttribute("cy", toSvgY(node.lp.x2));
+    lpDot.setAttribute("r", "6");
+    lpDot.setAttribute("fill", node.lp.isInteger ? "#10b981" : "#f59e0b");
+    lpDot.setAttribute("stroke", "#ffffff");
+    lpDot.setAttribute("stroke-width", "2");
+    svg.appendChild(lpDot);
+  }
+
+  // Plot Incumbent Integer Optimum if discovered
+  if (snap.incumbentSol) {
+    const incDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    incDot.setAttribute("cx", toSvgX(snap.incumbentSol.x1));
+    incDot.setAttribute("cy", toSvgY(snap.incumbentSol.x2));
+    incDot.setAttribute("r", "6.5");
+    incDot.setAttribute("fill", "#10b981");
+    incDot.setAttribute("stroke", "#064e3b");
+    incDot.setAttribute("stroke-width", "2");
+    svg.appendChild(incDot);
+  }
+
+  // Axis labels
+  const xLbl = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  xLbl.setAttribute("x", padL + plotW / 2);
+  xLbl.setAttribute("y", 354);
+  xLbl.setAttribute("text-anchor", "middle");
+  xLbl.setAttribute("font-size", "12");
+  xLbl.setAttribute("font-weight", "700");
+  xLbl.setAttribute("fill", "#1e293b");
+  xLbl.textContent = "x₁";
+  svg.appendChild(xLbl);
+
+  const yLbl = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  yLbl.setAttribute("x", 14);
+  yLbl.setAttribute("y", padT + plotH / 2);
+  yLbl.setAttribute("text-anchor", "middle");
+  yLbl.setAttribute("font-size", "12");
+  yLbl.setAttribute("font-weight", "700");
+  yLbl.setAttribute("fill", "#1e293b");
+  yLbl.textContent = "x₂";
+  svg.appendChild(yLbl);
+}
+
+// Event Listeners
+document.getElementById("stepForwardBtn").addEventListener("click", () => {
+  stopAutoPlay();
+  if (currentStep < simulation.snapshots.length - 1) {
+    currentStep++;
+    selectedNodeId = simulation.snapshots[currentStep].activeNodeId || 0;
+    renderAll();
+  }
+});
+
+document.getElementById("stepBackBtn").addEventListener("click", () => {
+  stopAutoPlay();
+  if (currentStep > 0) {
+    currentStep--;
+    selectedNodeId = simulation.snapshots[currentStep].activeNodeId || 0;
+    renderAll();
+  }
+});
+
+document.getElementById("playBtn").addEventListener("click", () => {
+  if (playTimer) {
+    stopAutoPlay();
+    return;
+  }
+  if (currentStep >= simulation.snapshots.length - 1) {
+    currentStep = 0;
+  }
+  document.getElementById("playBtn").innerHTML = "&#10074;&#10074; Pause";
+  playTimer = setInterval(() => {
+    if (currentStep < simulation.snapshots.length - 1) {
+      currentStep++;
+      selectedNodeId = simulation.snapshots[currentStep].activeNodeId || 0;
+      renderAll();
+    } else {
+      stopAutoPlay();
+    }
+  }, 950);
+});
+
+document.getElementById("solveAllBtn").addEventListener("click", () => {
+  stopAutoPlay();
+  currentStep = simulation.snapshots.length - 1;
+  selectedNodeId = simulation.snapshots[currentStep].activeNodeId || 0;
+  renderAll();
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  stopAutoPlay();
+  currentStep = 0;
+  selectedNodeId = 0;
+  renderAll();
+});
+
+document.getElementById("strategySelect").addEventListener("change", () => {
+  rebuildSimulation(false);
+});
+
+document.getElementById("toggleEditorBtn").addEventListener("click", () => {
+  document.getElementById("editorGrid").classList.toggle("open");
+});
+
+document.getElementById("applyModelBtn").addEventListener("click", () => {
+  currentModel = {
+    c1: parseFloat(document.getElementById("c1Input").value) || 0,
+    c2: parseFloat(document.getElementById("c2Input").value) || 0,
+    a11: parseFloat(document.getElementById("a11Input").value) || 0,
+    a12: parseFloat(document.getElementById("a12Input").value) || 0,
+    b1: parseFloat(document.getElementById("b1Input").value) || 0,
+    a21: parseFloat(document.getElementById("a21Input").value) || 0,
+    a22: parseFloat(document.getElementById("a22Input").value) || 0,
+    b2: parseFloat(document.getElementById("b2Input").value) || 0
+  };
+  rebuildSimulation(false);
+});
+
+document.getElementById("resetDefaultBtn").addEventListener("click", () => {
+  document.getElementById("c1Input").value = 8;
+  document.getElementById("c2Input").value = 11;
+  document.getElementById("a11Input").value = 5;
+  document.getElementById("a12Input").value = 7;
+  document.getElementById("b1Input").value = 40;
+  document.getElementById("a21Input").value = 4;
+  document.getElementById("a22Input").value = 2;
+  document.getElementById("b2Input").value = 24;
+  currentModel = { c1: 8, c2: 11, a11: 5, a12: 7, b1: 40, a21: 4, a22: 2, b2: 24 };
+  rebuildSimulation(false);
+});
+
+// Initialize on page load
+rebuildSimulation(false);
+</script>
+</body>
+</html>
